@@ -1,7 +1,11 @@
 # ESA SpOC 2 — Quantum Communications Constellations
 
 Milestone 1 preserves and verifies ESA's official evaluator and rover dataset on
-Apple Silicon. No optimization algorithm is implemented in this milestone.
+Apple Silicon. Milestones 2.1 and 2.2 add the strict problem adapter, uniform
+mixed-variable sampling, constrained dominance, the feasible Pareto archive,
+and exact two-objective hypervolume. Milestones 2.3 and 2.4 add the first
+optimization baseline: sequential uniform Random Search. NSGA-II is not yet
+implemented.
 
 ## Reproduce the environment
 
@@ -42,3 +46,38 @@ Run their analytical and PyGMO cross-checks with:
 ./.venv/bin/python -m pytest
 ./.venv/bin/python scripts/verify_milestone_2_2.py
 ```
+
+## Milestones 2.3–2.4: Random Search
+
+Run the complete automated suite:
+
+```bash
+./.venv/bin/python -m pytest
+```
+
+Run the reproducible official-evaluator smoke experiment:
+
+```bash
+./.venv/bin/python scripts/run_random_search.py \
+  --seed 42 \
+  --budget 50 \
+  --output-dir outputs/random-search \
+  --checkpoint-interval 10
+```
+
+Run the 500-call baseline with a 15-minute wall-clock limit:
+
+```bash
+./.venv/bin/python scripts/run_random_search.py \
+  --seed 42 \
+  --budget 500 \
+  --time-limit 900 \
+  --output-dir outputs/random-search \
+  --checkpoint-interval 25
+```
+
+Each invocation creates a unique directory and never overwrites an earlier
+experiment. It contains `summary.json`, complete evaluation and Pareto CSV/JSON
+data, convergence data, and two PNG plots. The `outputs/` directory is ignored
+by Git but retained locally. See `docs/MILESTONE_2_3_2_4.md` for the algorithm,
+actual seed-42 measurements, interpretation, and future initialization advice.
