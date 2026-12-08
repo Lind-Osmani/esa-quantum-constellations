@@ -104,13 +104,31 @@ Artifact-only analysis (it does not call the evaluator):
 
 ```bash
 ./.venv/bin/python scripts/analyze_experiments.py \
-  --extended-nsga outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T173852.210527Z \
+  --extended-nsga <extended-seed42-2000-call-directory> \
   --output-dir results/milestone4
 ```
 
-The exact seven-run export command, validation policy, and clean-copy audit are
-recorded in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md). Exporting
-creates `results/final/submission.json`; it does not upload anything.
+The timestamped directories shown in the historical reports identify the runs
+used for the published results; they are under ignored `outputs/` and are not
+present in a fresh clone. For a new reproduction, run the Random Search and
+NSGA-II commands for seeds 42, 123, and 2026, then list the generated
+directories with:
+
+```bash
+find outputs/random-search outputs/nsga2 -mindepth 1 -maxdepth 1 -type d -print | sort
+```
+
+Use the printed directories as the six 500-call inputs to the analysis/export
+commands. Run the 2,000-call seed-42 NSGA-II experiment separately and pass its
+printed directory as `--extended-nsga`. Each run directory contains
+`summary.json`, whose `seed`, `algorithm`, and `evaluator_calls` fields identify
+the correct directory; no timestamp should be hard-coded for a new run.
+
+The exact historical seven-run export command, validation policy, and clean-copy
+audit are recorded in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md).
+Exporting creates the tracked-compatible
+[`results/final/submission.json`](results/final/submission.json); it does not
+upload anything.
 
 ```bash
 ./.venv/bin/python scripts/export_submission.py \
