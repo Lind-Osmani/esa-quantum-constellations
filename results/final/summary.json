@@ -1,0 +1,35 @@
+{
+  "best_individual_run_hypervolume": 0.5895055707281386,
+  "combined_archive_hypervolume": 0.5907475672239064,
+  "combined_feasible_archive": 51,
+  "combined_scoring_archive": 51,
+  "custom_signed_esa_score": -5907.475672239064,
+  "final_official_signed_esa_score": -5907.475672239063,
+  "final_submission_hypervolume": 0.5907475672239064,
+  "final_submitted_chromosomes": 51,
+  "hypervolume_lost_through_reduction": 0.0,
+  "independently_re_evaluated": 226,
+  "official_custom_score_difference": 9.094947017729282e-13,
+  "official_pygmo_score_difference": 0.0,
+  "passing_physical_feasibility": 226,
+  "passing_scoring_requirements": 221,
+  "passing_validation": 226,
+  "pygmo_hypervolume": 0.5907475672239063,
+  "pygmo_signed_esa_score": -5907.475672239063,
+  "reference_point": [
+    1.2,
+    1.4
+  ],
+  "source_archives": 7,
+  "source_candidate_records": 226,
+  "source_run_hypervolumes": {
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed123_20261208T172450.134101Z": 0.5514945779048269,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed2026_20261208T173353.959827Z": 0.5615225948689541,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T170208.574689Z": 0.5570738047362922,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T173852.210527Z": 0.5895055707281386,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed123_20261208T171927.844730Z": 0.5496767041000088,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed2026_20261208T172840.067224Z": 0.5497396905222534,
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed42_20261208T162324.809413Z": 0.5425479606878392
+  },
+  "unique_chromosomes": 226
+}

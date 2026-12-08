@@ -1,0 +1,31 @@
+{
+  "created_at_utc": "2026-12-08T18:17:28.576033+00:00",
+  "official_source_sha256": {
+    "data/spoc2/constellations/rovers.txt": "aeab692283f60b9d0fcd2db7af480f2572176811d0c3cfceabac5bd94c17cd08",
+    "external/esa/original/constellations_description.md": "6d305a952fd245e3e6aa3f8db7f2cfce2e0589cca30fe3722eea143af9efec4a",
+    "external/esa/original/constellations_udp.py": "88637e1f28009364f4bdfba3f0e4334162d281353cbb6b6a8863017d03c69131",
+    "external/esa/original/submission_helper.py": "50893af5c8da9014059b99243a7893054599c4c728c93803195e1a9b7e004a82"
+  },
+  "selection": "Greedy smallest marginal exact 2-D hypervolume contribution; ties remove lexicographically smallest (objective, decision vector); fallback to best individual archive if needed.",
+  "source_runs": [
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed42_20261208T162324.809413Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed123_20261208T171927.844730Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/random-search/uniform_random_search_seed2026_20261208T172840.067224Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T170208.574689Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed123_20261208T172450.134101Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed2026_20261208T173353.959827Z",
+    "/Users/blertosmani/Projects/esa-quantum-constellations/outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T173852.210527Z"
+  ],
+  "submission_schema": {
+    "keys": [
+      "decisionVector",
+      "problem",
+      "challenge",
+      "name",
+      "description"
+    ],
+    "maximum_vectors": 100,
+    "top_level": "one-element list"
+  },
+  "tolerance": 1e-10
+}
