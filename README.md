@@ -1,38 +1,88 @@
 # ESA SpOC 2 — Quantum Communications Constellations
 
-Milestone 1 preserves and verifies ESA's official evaluator and rover dataset on
-Apple Silicon. Milestones 2.1 and 2.2 add the strict problem adapter, uniform
-mixed-variable sampling, constrained dominance, the feasible Pareto archive,
-and exact two-objective hypervolume. Milestones 2.3 and 2.4 add the first
-optimization baseline: sequential uniform Random Search. Milestone 3 adds a
-custom constraint-aware mixed-variable NSGA-II implementation.
+Reproducible implementation for the ESA Space “SpOC 2” quantum-communications
+constellation challenge. The project preserves the official evaluator and rover
+dataset, implements a strict mixed-variable adapter, a uniform Random Search
+baseline, and a custom constraint-aware NSGA-II. It is an academic research
+repository, not an ESA submission service.
+
+The course deadline is **8 December 2026, 23:59 CET** and the presentation is
+scheduled for **16 December 2026**. The executable evaluator
+and its data are the source of truth; the written challenge description is used
+for context and is reported where it differs from the executable code.
+
+## Verified outcome
+
+All seven source archives were independently re-evaluated before export. The
+pooled final archive contains 51 validated decision vectors and is below the
+official 100-vector limit.
+
+| Result | Value |
+|---|---:|
+| Final vectors | 51 |
+| Independently re-evaluated candidates | 226 |
+| Physically feasible / scoring candidates | 226 / 221 |
+| Final hypervolume | 0.5907475672239064 |
+| Official signed ESA score | -5907.475672239063 |
+| Evaluator failures | 0 |
+
+The pooled archive is deliberately reported separately from the controlled
+three-seed comparison. In that comparison, NSGA-II mean hypervolume was
+0.5566969925033578 versus 0.5473214517700338 for Random Search (three paired
+seeds; descriptive only, no significance claim). The seed-42 2,000-call
+NSGA-II run reached hypervolume 0.5895055707281386.
+
+Figures are available in [`results/milestone4/`](results/milestone4/) and
+[`results/final/`](results/final/):
+
+- [three-seed convergence](results/milestone4/figures/convergence_mean_variability.png)
+- [final hypervolume by seed](results/milestone4/figures/final_hypervolume_by_seed.png)
+- [seed-42 Pareto comparison](results/milestone4/figures/pareto_seed42_comparison.png)
+- [extended NSGA-II convergence](results/milestone4/figures/extended_nsga_convergence.png)
+- [pooled final Pareto front](results/final/final_pareto_front.png)
+
+## Official sources and attribution
+
+- [ESA SpOC2 repository](https://github.com/esa/SpOC2)
+- [Challenge page](https://optimize.esa.int/challenge/spoc-2-quantum-communications-constellations/About)
+- [Official evaluator](https://api.optimize.esa.int/media/problems/spoc-2-quantum-communications-constellations-quantum-communications-constellatio_BpXhIVq.py)
+- Preserved originals: `external/esa/original/`
+
+The preserved evaluator, description, submission helper, and rover file retain
+their upstream contents. No explicit redistribution licence was included in
+the downloaded ESA files, so this repository attributes and preserves them for
+coursework but does not add a licence or claim ownership of that material.
+See [`external/esa/SOURCES.md`](external/esa/SOURCES.md) and
+[`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md).
 
 ## Reproduce the environment
 
-From the repository root:
+Apple Silicon is the tested platform (macOS arm64). The pinned environment uses
+Python 3.11.18, NumPy 1.24.4, SciPy 1.10.1, Matplotlib 3.7.3, NetworkX 3.1,
+SGP4 2.22, PyKEP 2.6.4, PyGMO 2.19.8, and pytest 7.4.4.
 
 ```bash
 mamba env create --prefix ./.venv --file environment.yml
 conda activate ./.venv
-python scripts/verify_evaluator.py
+./.venv/bin/python scripts/verify_evaluator.py
+./.venv/bin/python -m pytest
 ```
 
-The evaluator uses a hard-coded relative dataset path, so run verification from
-the repository root. The verification script enforces this automatically.
+Run commands from the repository root because the official evaluator resolves
+the rover dataset relative to that location. `outputs/` is intentionally
+ignored by Git; it contains raw run directories and can be regenerated.
 
-See `docs/MILESTONE_1.md` for provenance, the executable problem definition,
-known specification discrepancies, and the recorded verification output.
+## Run the experiments
 
-## Milestone 3: custom NSGA-II
+Random Search baseline:
 
-The custom constraint-aware mixed-variable NSGA-II implementation is in
-`src/esa_spoc2/nsga2.py`. It uses pure uniform initialization, standard
-constrained fast non-dominated sorting, objective-space crowding distance,
-binary tournament selection, bounded arithmetic continuous crossover, separate
-Walker-integer and rover operators, explicit repair, elitist environmental
-selection, exact call-budget accounting, and the existing external archive.
+```bash
+./.venv/bin/python scripts/run_random_search.py \
+  --seed 42 --budget 500 --time-limit 900 \
+  --output-dir outputs/random-search --checkpoint-interval 25
+```
 
-Run the 60-call smoke experiment:
+NSGA-II smoke test (60 calls):
 
 ```bash
 ./.venv/bin/python scripts/run_nsga2.py \
@@ -40,7 +90,7 @@ Run the 60-call smoke experiment:
   --output-dir outputs/nsga2 --checkpoint-interval 20
 ```
 
-Run the 500-call comparison experiment:
+Primary 500-call NSGA-II run:
 
 ```bash
 ./.venv/bin/python scripts/run_nsga2.py \
@@ -50,64 +100,66 @@ Run the 500-call comparison experiment:
   --output-dir outputs/nsga2 --checkpoint-interval 40
 ```
 
-See `docs/MILESTONE_3.md` for the algorithm decisions, tests, actual
-experiments, direct Random Search comparison, and source-integrity hashes.
-
-## Milestone 2.1 checks
-
-The strict evaluator adapter and deterministic uniform sampler live under
-`src/esa_spoc2`. Run their complete verification with:
+Artifact-only analysis (it does not call the evaluator):
 
 ```bash
-./.venv/bin/python -m pytest
-./.venv/bin/python scripts/verify_milestone_2_1.py
+./.venv/bin/python scripts/analyze_experiments.py \
+  --extended-nsga outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T173852.210527Z \
+  --output-dir results/milestone4
 ```
 
-The adapter rejects invalid input; it never rounds, clips, repairs, or replaces
-failed objective values. No optimization algorithm is included yet.
-
-## Milestone 2.2 checks
-
-Constrained dominance, the deterministic feasible Pareto archive, and exact
-two-objective hypervolume are implemented in `src/esa_spoc2/multiobjective.py`.
-Run their analytical and PyGMO cross-checks with:
+The exact seven-run export command, validation policy, and clean-copy audit are
+recorded in [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md). Exporting
+creates `results/final/submission.json`; it does not upload anything.
 
 ```bash
-./.venv/bin/python -m pytest
-./.venv/bin/python scripts/verify_milestone_2_2.py
+./.venv/bin/python scripts/export_submission.py \
+  --run-dir outputs/random-search/uniform_random_search_seed42_20261208T162324.809413Z \
+  --run-dir outputs/random-search/uniform_random_search_seed123_20261208T171927.844730Z \
+  --run-dir outputs/random-search/uniform_random_search_seed2026_20261208T172840.067224Z \
+  --run-dir outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T170208.574689Z \
+  --run-dir outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed123_20261208T172450.134101Z \
+  --run-dir outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed2026_20261208T173353.959827Z \
+  --run-dir outputs/nsga2/constraint_aware_mixed_variable_nsga_ii_seed42_20261208T173852.210527Z \
+  --output-dir results/final
 ```
 
-## Milestones 2.3–2.4: Random Search
+## Repository layout
 
-Run the complete automated suite:
-
-```bash
-./.venv/bin/python -m pytest
+```text
+data/spoc2/                 immutable rover coordinates
+external/esa/original/      immutable evaluator, description, helper
+src/esa_spoc2/              adapter, sampling, archive, algorithms, persistence
+scripts/                    verification, experiment, analysis, export CLIs
+tests/                      synthetic and official-evaluator integration tests
+results/milestone4/         curated comparison tables and figures
+results/final/              validated submission and final archive artifacts
+docs/                       milestone, technical, reproducibility, audit reports
+outputs/                    ignored raw experiments (regenerated locally)
 ```
 
-Run the reproducible official-evaluator smoke experiment:
+## Scope and limitations
 
-```bash
-./.venv/bin/python scripts/run_random_search.py \
-  --seed 42 \
-  --budget 50 \
-  --output-dir outputs/random-search \
-  --checkpoint-interval 10
-```
+The implementation is sequential and intentionally small: no PyGMO/pymoo/DEAP
+optimization code is used, no caching or multiprocessing is enabled, and no
+larger experiment was launched after the final 2,000-call run. The evaluator's
+orbital propagation and graph shortest paths remain entirely official code.
+Three seeds are not a statistical study, and no global-optimum claim is made.
+The online ESA acceptance path was not tested and no credentials or upload were
+used. See [`docs/FINAL_VERIFICATION.md`](docs/FINAL_VERIFICATION.md) for the
+final audit checklist.
 
-Run the 500-call baseline with a 15-minute wall-clock limit:
+## References
 
-```bash
-./.venv/bin/python scripts/run_random_search.py \
-  --seed 42 \
-  --budget 500 \
-  --time-limit 900 \
-  --output-dir outputs/random-search \
-  --checkpoint-interval 25
-```
+1. K. Deb, A. Pratap, S. Agarwal, and T. Meyarivan, “A fast and elitist
+   multiobjective genetic algorithm: NSGA-II,” *IEEE Transactions on
+   Evolutionary Computation*, 6(2), 182–197, 2002.
+   [doi:10.1109/4235.996017](https://doi.org/10.1109/4235.996017)
+2. E. W. Dijkstra, “A note on two problems in connexion with graphs,”
+   *Numerische Mathematik*, 1, 269–271, 1959.
+   [doi:10.1007/BF01386390](https://doi.org/10.1007/BF01386390)
+3. ESA, [SpOC2 repository](https://github.com/esa/SpOC2), challenge and
+   evaluator resources listed above.
 
-Each invocation creates a unique directory and never overwrites an earlier
-experiment. It contains `summary.json`, complete evaluation and Pareto CSV/JSON
-data, convergence data, and two PNG plots. The `outputs/` directory is ignored
-by Git but retained locally. See `docs/MILESTONE_2_3_2_4.md` for the algorithm,
-actual seed-42 measurements, interpretation, and future initialization advice.
+For the complete mathematical formulation, pseudocode, complexity analysis,
+and validation evidence, read [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md).
