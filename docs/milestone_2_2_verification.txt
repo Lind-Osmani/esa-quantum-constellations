@@ -1,0 +1,27 @@
+Test command:
+./.venv/bin/python -m pytest
+
+Result:
+74 passed, 11 warnings in 1.90s
+
+Verification command:
+./.venv/bin/python scripts/verify_milestone_2_2.py
+
+official_example_archive:
+  full_size: 1
+  scoring_size: 0
+  physically_feasible: True
+  hypervolume: 0
+analytical_case:
+  archive_objectives: [(0.7, 0.8), (0.85, 0.5), (1.0, 0.2)]
+  hypervolume: 0.46499999999999991
+  pygmo_hypervolume: 0.46499999999999997
+  esa_scaled_score: -4649.9999999999991
+  official_combine_scores: -4650
+randomized_pygmo_cross_check:
+  seed: 20261208
+  point_sets: 100
+  max_absolute_error: 1.3322676295501878e-15
+official_checksums:
+  external/esa/original/constellations_udp.py: 88637e1f28009364f4bdfba3f0e4334162d281353cbb6b6a8863017d03c69131 (unchanged=True)
+  data/spoc2/constellations/rovers.txt: aeab692283f60b9d0fcd2db7af480f2572176811d0c3cfceabac5bd94c17cd08 (unchanged=True)

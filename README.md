@@ -31,3 +31,14 @@ The strict evaluator adapter and deterministic uniform sampler live under
 
 The adapter rejects invalid input; it never rounds, clips, repairs, or replaces
 failed objective values. No optimization algorithm is included yet.
+
+## Milestone 2.2 checks
+
+Constrained dominance, the deterministic feasible Pareto archive, and exact
+two-objective hypervolume are implemented in `src/esa_spoc2/multiobjective.py`.
+Run their analytical and PyGMO cross-checks with:
+
+```bash
+./.venv/bin/python -m pytest
+./.venv/bin/python scripts/verify_milestone_2_2.py
+```
