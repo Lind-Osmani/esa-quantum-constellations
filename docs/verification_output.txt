@@ -1,0 +1,31 @@
+project_root: /Users/blertosmani/Projects/esa-quantum-constellations
+evaluator: /Users/blertosmani/Projects/esa-quantum-constellations/external/esa/original/constellations_udp.py
+dependency_versions:
+  python: 3.11.18
+  numpy: 1.24.4
+  scipy: 1.10.1
+  matplotlib: 3.7.3
+  seaborn: 0.12.2
+  networkx: 3.1
+  sgp4: 2.22
+  pykep: 2.6
+  pygmo: 2.19.8
+sgp4_accelerated: True
+dimension: 20
+continuous_variables: 10
+integer_variables: 10
+objectives: 2
+inequality_constraints: 2
+rover_dataset_shape: (100, 2)
+lower_bounds: [1.06, 0.0, 0.0, 0.0, 1.0, 2.0, 0.0, 0.0, 0.0, 1.0, 4, 2, 0, 4, 2, 0, 0, 0, 0, 0]
+upper_bounds: [1.8, 0.02, 3.141592653589793, 6.283185307179586, 1000.0, 3.5, 0.1, 3.141592653589793, 6.283185307179586, 1000.0, 10, 10, 9, 10, 10, 9, 99, 99, 99, 99]
+example_chromosome: [1.8, 0.0, 1.2, 0.0, 55.0, 2.3, 0.0, 1.2, 0.0, 15.0, 10, 2, 1, 10, 2, 1, 13, 21, 34, 55]
+objective_1: 8.3578901423071521
+objective_2: 0.014
+constraint_1: -4526.9940323111286
+constraint_2: -1027.4580730776868
+constraints_satisfied: True
+all_finite: True
+module_import_and_global_instantiation_seconds: 1.889826209
+explicit_instantiation_seconds: 0.000367458
+evaluation_seconds: 0.165615292

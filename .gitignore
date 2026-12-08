@@ -1,0 +1,28 @@
+# Local environments
+.venv/
+.conda/
+.cache/
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.so
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Packaging and build output
+build/
+dist/
+*.egg-info/
+
+# IDE and operating-system files
+.idea/
+.vscode/
+.DS_Store
+
+# Project-generated results
+outputs/
+submission*.json

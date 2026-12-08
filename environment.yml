@@ -1,0 +1,17 @@
+name: esa-spoc2
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  # Python 3.11 has native osx-arm64 builds for the complete 2023 evaluator stack.
+  - python=3.11.18
+  - numpy=1.24.4
+  - scipy=1.10.1
+  - matplotlib-base=3.7.3
+  - seaborn=0.12.2
+  - networkx=3.1
+  - sgp4=2.22
+  - pykep=2.6.4
+  # Imported lazily by the evaluator's official hypervolume aggregation function.
+  - pygmo=2.19.8
+
