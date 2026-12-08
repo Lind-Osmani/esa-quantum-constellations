@@ -50,6 +50,14 @@ def _read_json(path: Path) -> dict[str, Any]:
         return json.load(handle)
 
 
+def _portable_path(path: Path) -> str:
+    """Prefer repository-relative artifact paths in tracked metadata."""
+    try:
+        return str(path.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _algorithm_label(summary: dict[str, Any]) -> tuple[str, str]:
     name = str(summary["algorithm"])
     if name == "uniform_random_search":
@@ -211,6 +219,6 @@ def pareto_rows(record: ExperimentRecord, *, scoring_only: bool = False) -> list
 
 def record_dict(record: ExperimentRecord) -> dict[str, Any]:
     data = asdict(record)
-    data["path"] = str(record.path)
+    data["path"] = _portable_path(record.path)
     data.update({"feasible_rate": record.feasible_rate, "scoring_rate": record.scoring_rate})
     return data

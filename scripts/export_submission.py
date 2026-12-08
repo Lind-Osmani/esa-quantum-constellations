@@ -55,6 +55,13 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
+def _portable_path(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(PROJECT_ROOT.resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _load_official_helper():
     path = PROJECT_ROOT / "external/esa/original/submission_helper.py"
     spec = importlib.util.spec_from_file_location("official_submission_helper", path)
@@ -148,7 +155,7 @@ def main() -> int:
     # fallback if a future >100-member reduction ever loses too much HV.
     source_hv = {}
     for source in args.run_dir:
-        source = str(Path(source).resolve())
+        source = _portable_path(Path(source))
         source_results = [
             result for result, record in zip(valid_results, validation)
             if any(item.source_experiment == source for item in record.provenance)
@@ -265,7 +272,7 @@ def main() -> int:
     _plot_archive(output, selected)
     _json_write(output / "manifest.json", {
         "created_at_utc": datetime.now(timezone.utc).isoformat(),
-        "source_runs": [str(Path(path).resolve()) for path in args.run_dir],
+        "source_runs": [_portable_path(Path(path)) for path in args.run_dir],
         "submission_schema": {"top_level": "one-element list", "keys": ["decisionVector", "problem", "challenge", "name", "description"], "maximum_vectors": MAX_SUBMISSION_VECTORS},
         "tolerance": args.tolerance,
         "selection": "Greedy smallest marginal exact 2-D hypervolume contribution; ties remove lexicographically smallest (objective, decision vector); fallback to best individual archive if needed.",

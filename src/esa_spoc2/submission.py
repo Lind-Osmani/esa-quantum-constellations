@@ -62,6 +62,13 @@ def _vector_key(vector: Sequence[float]) -> tuple[float, ...]:
     return tuple(float(value) for value in vector)
 
 
+def _portable_path(path: Path) -> str:
+    try:
+        return str(path.resolve().relative_to(Path.cwd().resolve()))
+    except ValueError:
+        return str(path)
+
+
 def _result_payload(result: EvaluationResult) -> dict[str, Any]:
     return {
         "decisionVector": list(result.decision_vector),
@@ -101,7 +108,7 @@ def collect_candidates(run_directories: Iterable[Path]) -> tuple[list[CandidateP
             objectives = tuple(float(value) for value in member["objectives"])
             constraints = tuple(float(value) for value in member["constraints"])
             provenance = CandidateProvenance(
-                source_experiment=str(path),
+                source_experiment=_portable_path(path),
                 algorithm=algorithm,
                 seed=seed,
                 archive_name="full_feasible_archive",
