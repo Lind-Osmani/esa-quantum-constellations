@@ -4,8 +4,8 @@ Milestone 1 preserves and verifies ESA's official evaluator and rover dataset on
 Apple Silicon. Milestones 2.1 and 2.2 add the strict problem adapter, uniform
 mixed-variable sampling, constrained dominance, the feasible Pareto archive,
 and exact two-objective hypervolume. Milestones 2.3 and 2.4 add the first
-optimization baseline: sequential uniform Random Search. NSGA-II is not yet
-implemented.
+optimization baseline: sequential uniform Random Search. Milestone 3 adds a
+custom constraint-aware mixed-variable NSGA-II implementation.
 
 ## Reproduce the environment
 
@@ -22,6 +22,36 @@ the repository root. The verification script enforces this automatically.
 
 See `docs/MILESTONE_1.md` for provenance, the executable problem definition,
 known specification discrepancies, and the recorded verification output.
+
+## Milestone 3: custom NSGA-II
+
+The custom constraint-aware mixed-variable NSGA-II implementation is in
+`src/esa_spoc2/nsga2.py`. It uses pure uniform initialization, standard
+constrained fast non-dominated sorting, objective-space crowding distance,
+binary tournament selection, bounded arithmetic continuous crossover, separate
+Walker-integer and rover operators, explicit repair, elitist environmental
+selection, exact call-budget accounting, and the existing external archive.
+
+Run the 60-call smoke experiment:
+
+```bash
+./.venv/bin/python scripts/run_nsga2.py \
+  --seed 42 --population-size 20 --budget 60 \
+  --output-dir outputs/nsga2 --checkpoint-interval 20
+```
+
+Run the 500-call comparison experiment:
+
+```bash
+./.venv/bin/python scripts/run_nsga2.py \
+  --seed 42 --population-size 40 --budget 500 \
+  --crossover-probability 0.9 --mutation-probability 0.05 \
+  --mutation-scale 0.1 --time-limit 1200 \
+  --output-dir outputs/nsga2 --checkpoint-interval 40
+```
+
+See `docs/MILESTONE_3.md` for the algorithm decisions, tests, actual
+experiments, direct Random Search comparison, and source-integrity hashes.
 
 ## Milestone 2.1 checks
 
