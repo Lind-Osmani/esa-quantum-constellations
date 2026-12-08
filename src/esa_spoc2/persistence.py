@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+from dataclasses import fields
 from datetime import datetime, timezone
 import io
 import json
@@ -14,12 +15,7 @@ import tempfile
 from typing import Iterable
 
 from .problem import EvaluationResult, HYPERVOLUME_REFERENCE
-from .random_search import (
-    ALGORITHM_NAME,
-    EvaluationRecord,
-    RandomSearchConfig,
-    RandomSearchResult,
-)
+from .random_search import ALGORITHM_NAME, EvaluationRecord
 
 
 EVALUATION_FIELDS = (
@@ -57,6 +53,7 @@ MANAGED_FILENAMES = (
     "convergence.csv",
     "objective_space.png",
     "hypervolume_convergence.png",
+    "generations.csv",
 )
 
 
@@ -84,12 +81,13 @@ class ExperimentStore:
     def create(
         cls,
         base_directory: Path,
-        config: RandomSearchConfig,
+        config,
+        algorithm_name: str | None = None,
     ) -> "ExperimentStore":
         base = Path(base_directory).resolve()
         base.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
-        stem = f"{ALGORITHM_NAME}_seed{config.seed}_{timestamp}"
+        stem = f"{algorithm_name or getattr(config, 'algorithm_name', ALGORITHM_NAME)}_seed{config.seed}_{timestamp}"
         for suffix in range(10_000):
             name = stem if suffix == 0 else f"{stem}_{suffix:04d}"
             candidate = base / name
@@ -156,6 +154,44 @@ class ExperimentStore:
                 for item in run.convergence
             ),
         )
+        generation_stats = getattr(run, "generation_stats", None)
+        if generation_stats is not None:
+            self._write_csv(
+                "generations.csv",
+                (
+                    "generation",
+                    "phase",
+                    "evaluator_calls",
+                    "attempted_offspring",
+                    "successful_offspring",
+                    "population_size",
+                    "feasible_population",
+                    "scoring_population",
+                    "archive_size",
+                    "scoring_archive_size",
+                    "hypervolume",
+                    "esa_score",
+                    "elapsed_seconds",
+                ),
+                (
+                    {
+                        "generation": item.generation,
+                        "phase": item.phase,
+                        "evaluator_calls": item.evaluator_calls,
+                        "attempted_offspring": item.attempted_offspring,
+                        "successful_offspring": item.successful_offspring,
+                        "population_size": item.population_size,
+                        "feasible_population": item.feasible_population,
+                        "scoring_population": item.scoring_population,
+                        "archive_size": item.archive_size,
+                        "scoring_archive_size": item.scoring_archive_size,
+                        "hypervolume": item.hypervolume,
+                        "esa_score": item.esa_score,
+                        "elapsed_seconds": item.elapsed_seconds,
+                    }
+                    for item in generation_stats
+                ),
+            )
 
     def _write_json(self, filename: str, payload: object) -> None:
         text = json.dumps(
@@ -240,7 +276,7 @@ class ExperimentStore:
         axes.axhline(HYPERVOLUME_REFERENCE[1], color="black", linestyle="--", alpha=0.5)
         axes.set_xlabel("J1 (minimize)")
         axes.set_ylabel("J2 (minimize)")
-        axes.set_title("Uniform Random Search objective space")
+        axes.set_title(f"{run.algorithm_name} objective space")
         if successes:
             axes.legend()
         axes.grid(alpha=0.2)
@@ -263,7 +299,7 @@ class ExperimentStore:
         )
         axes.set_xlabel("Actual evaluator calls")
         axes.set_ylabel("Hypervolume")
-        axes.set_title("Feasible archive hypervolume convergence")
+        axes.set_title(f"{run.algorithm_name} hypervolume convergence")
         axes.grid(alpha=0.2)
         figure.tight_layout()
         figure.savefig(self.output_directory / "hypervolume_convergence.png", dpi=160)
@@ -366,7 +402,14 @@ def _summary_payload(run: RandomSearchResult) -> dict[str, object]:
         if record.status != "success"
     ]
     successful = run.successful_evaluations
-    return {
+    config_payload = {
+        item.name: getattr(run.config, item.name)
+        for item in fields(run.config)
+        if not item.name.startswith("_")
+    }
+    if hasattr(run.config, "effective_mutation_probability"):
+        config_payload["effective_mutation_probability"] = run.config.effective_mutation_probability(20)
+    payload = {
         "algorithm": run.algorithm_name,
         "sampling_policy": run.sampling_policy,
         "seed": run.config.seed,
@@ -406,7 +449,15 @@ def _summary_payload(run: RandomSearchResult) -> dict[str, object]:
         "official_signed_esa_score": run.esa_score,
         "evaluation_runtime_seconds": _runtime_statistics(runtimes),
         "errors": errors,
+        "algorithm_parameters": config_payload,
     }
+    if hasattr(run, "completed_generations"):
+        payload["generation_statistics"] = {
+            "completed_generations": run.completed_generations,
+            "partial_generations": run.partial_generations,
+            "records": len(run.generation_stats),
+        }
+    return payload
 
 
 def _percentage(numerator: int, denominator: int) -> float:

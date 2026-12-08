@@ -27,6 +27,21 @@ from .random_search import (
     RandomSearchConfig,
     RandomSearchResult,
 )
+from .nsga2 import (
+    GenerationRecord,
+    NSGAII,
+    NSGAIIConfig,
+    NSGAIIResult,
+    NSGAIndividual,
+    assign_crowding_distance,
+    assign_crowding_distances,
+    binary_tournament_select,
+    environmental_selection,
+    fast_non_dominated_sort,
+    mixed_variable_crossover,
+    mixed_variable_mutation,
+    repair_chromosome,
+)
 
 __all__ = [
     "ChromosomeValidationError",
@@ -41,6 +56,11 @@ __all__ = [
     "RandomSearch",
     "RandomSearchConfig",
     "RandomSearchResult",
+    "GenerationRecord",
+    "NSGAII",
+    "NSGAIIConfig",
+    "NSGAIIResult",
+    "NSGAIndividual",
     "SpOC2Problem",
     "UniformChromosomeSampler",
     "constrained_dominates",
@@ -50,4 +70,12 @@ __all__ = [
     "is_physically_feasible",
     "normalized_constraint_violation",
     "pareto_dominates",
+    "assign_crowding_distance",
+    "assign_crowding_distances",
+    "binary_tournament_select",
+    "environmental_selection",
+    "fast_non_dominated_sort",
+    "mixed_variable_crossover",
+    "mixed_variable_mutation",
+    "repair_chromosome",
 ]
