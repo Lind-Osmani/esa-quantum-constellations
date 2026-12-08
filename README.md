@@ -19,3 +19,15 @@ the repository root. The verification script enforces this automatically.
 See `docs/MILESTONE_1.md` for provenance, the executable problem definition,
 known specification discrepancies, and the recorded verification output.
 
+## Milestone 2.1 checks
+
+The strict evaluator adapter and deterministic uniform sampler live under
+`src/esa_spoc2`. Run their complete verification with:
+
+```bash
+./.venv/bin/python -m pytest
+./.venv/bin/python scripts/verify_milestone_2_1.py
+```
+
+The adapter rejects invalid input; it never rounds, clips, repairs, or replaces
+failed objective values. No optimization algorithm is included yet.

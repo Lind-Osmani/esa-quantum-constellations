@@ -1,0 +1,31 @@
+Test command:
+./.venv/bin/python -m pytest
+
+Result:
+39 passed, 11 warnings in 2.28s
+
+Verification command:
+./.venv/bin/python scripts/verify_milestone_2_1.py
+
+official_example:
+  j1: 8.3578901423071521
+  j2: 0.014
+  c1: -4526.9940323111286
+  c2: -1027.4580730776868
+  physically_feasible: True
+  positive_hypervolume_contribution: False
+  evaluation_seconds: 0.160195500
+sampling:
+  seed: 20261208
+  shape: (100, 20)
+  reproducible: True
+  all_valid: True
+  all_rover_sets_distinct: True
+  sha256_float64_bytes: 0397f3052a1e2fb9877b36bb599627c0924229632ed47921c1f57179e93d44db
+benchmarks:
+  small: satellites=16, seconds=0.042313708, j1=45.023935780093737, j2=0.0055999999999999999, c1=-4526.9940323111286, c2=-1027.4580730776868
+  medium: satellites=84, seconds=0.591557958, j1=0.9754950280922976, j2=0.029399999999999999, c1=-4526.9940323111286, c2=32.566715628576247
+  large: satellites=200, seconds=3.038426916, j1=0.95248234697501177, j2=0.070000000000000007, c1=-4526.9940323111286, c2=-83.222770195336267
+official_checksums:
+  external/esa/original/constellations_udp.py: 88637e1f28009364f4bdfba3f0e4334162d281353cbb6b6a8863017d03c69131 (unchanged=True)
+  data/spoc2/constellations/rovers.txt: aeab692283f60b9d0fcd2db7af480f2572176811d0c3cfceabac5bd94c17cd08 (unchanged=True)
